@@ -1,0 +1,31 @@
+meta {
+  name: Modifier un jeu inexistant
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{baseUrl}}/api/games/999999
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "title": "Jeu invalide",
+    "editor": "Test",
+    "releaseYear": 2020,
+    "genre": "Test",
+    "rating": 5
+  }
+}
+
+tests {
+  test("Réponse 404", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+
+  test("Message Jeu introuvable", function () {
+    expect(res.getBody().error).to.equal("Jeu introuvable");
+  });
+}

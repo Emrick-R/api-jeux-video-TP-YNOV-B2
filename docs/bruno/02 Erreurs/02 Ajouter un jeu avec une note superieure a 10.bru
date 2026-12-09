@@ -1,0 +1,32 @@
+meta {
+  name: Ajouter un jeu avec une note supérieure à 10
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/games
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "title": "Jeu invalide",
+    "editor": "Test",
+    "releaseYear": 2020,
+    "genre": "Test",
+    "rating": 11
+  }
+}
+
+tests {
+  test("Réponse 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+
+  test("Message cohérent", function () {
+    expect(res.getBody().error).to.equal("Données invalides");
+    expect(res.getBody().details).to.include("La note doit être comprise entre 0 et 10");
+  });
+}

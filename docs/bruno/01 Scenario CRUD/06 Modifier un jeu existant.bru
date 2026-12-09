@@ -1,0 +1,33 @@
+meta {
+  name: Modifier un jeu existant
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{baseUrl}}/api/games/{{gameId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "title": "Hades",
+    "editor": "Supergiant Games",
+    "releaseYear": 2020,
+    "genre": "Roguelike",
+    "rating": 9.8,
+    "status": "completed"
+  }
+}
+
+tests {
+  test("Réponse 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("Données modifiées", function () {
+    expect(res.getBody().rating).to.equal(9.8);
+    expect(res.getBody().status).to.equal("completed");
+  });
+}

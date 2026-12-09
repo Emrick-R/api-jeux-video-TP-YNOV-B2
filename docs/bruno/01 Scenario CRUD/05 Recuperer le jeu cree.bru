@@ -1,0 +1,21 @@
+meta {
+  name: Récupérer le jeu créé
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/games/{{gameId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("Réponse 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("C'est bien le jeu créé", function () {
+    expect(res.getBody().id).to.equal(bru.getVar("gameId"));
+  });
+}

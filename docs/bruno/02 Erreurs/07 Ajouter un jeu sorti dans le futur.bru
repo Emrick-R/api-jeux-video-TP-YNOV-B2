@@ -1,0 +1,28 @@
+meta {
+  name: Ajout hors TP - Ajouter un jeu sorti dans le futur
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/games
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "title": "Jeu invalide",
+    "editor": "Test",
+    "releaseYear": 2100,
+    "genre": "Test",
+    "rating": 5
+  }
+}
+
+tests {
+  // 2100 est accepté par le CHECK de la base, mais refusé par la règle de l'année en cours du service.
+  test("Réponse 400", function () {
+    expect(res.getStatus()).to.equal(400);
+  });
+}

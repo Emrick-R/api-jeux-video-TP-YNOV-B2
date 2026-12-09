@@ -1,0 +1,19 @@
+meta {
+  name: Vérifier l'absence de données incorrectes
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/api/games
+  body: none
+  auth: none
+}
+
+tests {
+  // TP 4.4 : aucune des requêtes invalides précédentes ne doit avoir été enregistrée.
+  test("Aucun jeu invalide enregistré", function () {
+    const titles = res.getBody().map((game) => game.title);
+    expect(titles).to.not.include("Jeu invalide");
+  });
+}

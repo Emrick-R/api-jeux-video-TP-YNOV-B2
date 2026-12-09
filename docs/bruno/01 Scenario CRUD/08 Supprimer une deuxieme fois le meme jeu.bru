@@ -1,0 +1,17 @@
+meta {
+  name: Supprimer une deuxième fois le même jeu
+  type: http
+  seq: 8
+}
+
+delete {
+  url: {{baseUrl}}/api/games/{{gameId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("Réponse 404", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+}

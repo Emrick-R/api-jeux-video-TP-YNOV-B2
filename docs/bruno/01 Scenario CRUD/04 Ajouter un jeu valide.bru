@@ -1,0 +1,42 @@
+meta {
+  name: Ajouter un jeu valide
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/games
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "title": "Hades",
+    "editor": "Supergiant Games",
+    "releaseYear": 2020,
+    "genre": "Roguelike",
+    "rating": 9.2
+  }
+}
+
+script:post-response {
+  // Enregistre l'identifiant du jeu créé pour les requêtes suivantes (TP 4.2).
+  bru.setVar("gameId", res.getBody().id);
+}
+
+tests {
+  test("Réponse 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("Jeu renvoyé avec un identifiant", function () {
+    expect(res.getBody().id).to.be.a("number");
+    expect(res.getBody().title).to.equal("Hades");
+  });
+
+  // [Ajout hors TP] status absent du corps : la valeur par défaut doit s'appliquer.
+  test("Status par défaut playing", function () {
+    expect(res.getBody().status).to.equal("playing");
+  });
+}

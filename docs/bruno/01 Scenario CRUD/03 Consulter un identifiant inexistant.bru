@@ -1,0 +1,21 @@
+meta {
+  name: Consulter un identifiant inexistant
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/games/999999
+  body: none
+  auth: none
+}
+
+tests {
+  test("Réponse 404", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+
+  test("Message Jeu introuvable", function () {
+    expect(res.getBody().error).to.equal("Jeu introuvable");
+  });
+}
