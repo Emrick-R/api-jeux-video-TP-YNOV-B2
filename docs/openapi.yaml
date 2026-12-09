@@ -60,6 +60,8 @@ paths:
           $ref: '#/components/responses/InvalidBody'
         '500':
           $ref: '#/components/responses/InternalError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
 
   /api/games/{id}:
     parameters:
@@ -112,6 +114,8 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
 
     delete:
       tags: [Jeux]
@@ -278,3 +282,12 @@ components:
             $ref: '#/components/schemas/Error'
           example:
             error: Erreur interne du serveur
+
+    PayloadTooLarge:
+      description: Corps de requête trop volumineux (plus de 100 ko).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: Corps de requête trop volumineux
