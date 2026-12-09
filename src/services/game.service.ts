@@ -114,6 +114,7 @@ export const gameService = {
     // Ordre imposé par le TP (3.3 D) : identifiant (400), existence (404), puis données (400).
     update(rawId: string, body: unknown): Game {
         const id = parseId(rawId);
+        // Vérifie seulement l'existence du jeu (404) avant de valider les données (ordre du TP).
         findOrThrow(id);
         const data = validateGameInput(body);
         const updated = gameRepository.update(id, data);
