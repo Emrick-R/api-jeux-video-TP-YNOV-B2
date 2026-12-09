@@ -18,7 +18,7 @@ interface GameRow {
 
 // Données complètes d'un jeu à enregistrer. Required<> rend status obligatoire :
 // la valeur par défaut est appliquée par le service, jamais ici.
-type GameData = Required<CreateGameInput>;
+export type GameData = Required<CreateGameInput>;
 
 // Convertit une ligne SQL en Game : le seul endroit où release_year devient releaseYear (TP 1.4).
 function toGame(row: GameRow): Game {
@@ -35,8 +35,12 @@ const insertStatement = db.prepare(
 );
 const updateStatement = db.prepare(
     `UPDATE games
-     SET title = @title, editor = @editor, release_year = @releaseYear,
-         genre = @genre, rating = @rating, status = @status
+     SET title = @title,
+         editor = @editor,
+         release_year = @releaseYear,
+         genre        = @genre,
+         rating       = @rating,
+         status       = @status
      WHERE id = @id`,
 );
 const deleteStatement = db.prepare('DELETE FROM games WHERE id = ?');
