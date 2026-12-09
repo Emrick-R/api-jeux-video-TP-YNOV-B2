@@ -11,9 +11,19 @@ get {
 }
 
 tests {
-  // TP 4.4 : aucune des requêtes invalides précédentes ne doit avoir été enregistrée.
+  // TP 4.4 : aucune donnée incorrecte en base, quelle que soit la requête invalide qui l'aurait créée.
   test("Aucun jeu invalide enregistré", function () {
     const titles = res.getBody().map((game) => game.title);
     expect(titles).to.not.include("Jeu invalide");
+  });
+
+  test("Tous les jeux respectent les règles", function () {
+    res.getBody().forEach((game) => {
+      expect(game.title.trim()).to.not.equal("");
+      expect(game.editor.trim()).to.not.equal("");
+      expect(game.genre.trim()).to.not.equal("");
+      expect(game.releaseYear).to.be.a("number");
+      expect(game.rating).to.be.within(0, 10);
+    });
   });
 }
