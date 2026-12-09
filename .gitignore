@@ -1,0 +1,13 @@
+# Dépendances installées par npm (recréées avec npm install)
+node_modules/
+# Code compilé (recréé avec npm run build)
+dist/
+# Variables d'environnement locales
+.env
+# Base SQLite et ses fichiers temporaires (recréables avec schema.sql)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+# Fichier IDE WebStorm
+.idea
