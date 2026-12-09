@@ -1,0 +1,280 @@
+# Documentation OpenAPI de l'API Jeux Vidéo : contrat des routes, des données et des codes HTTP.
+# Lue par app.ts et affichée par Swagger UI sur /api/docs.
+
+openapi: 3.0.3
+
+info:
+  title: API Jeux Vidéo
+  version: 1.0.0
+  description: |
+    API de gestion d'une collection de jeux vidéo joués.
+
+    - `rating` est la note personnelle du joueur, de 0 à 10.
+    - [Ajout hors TP] `status` indique l'état du jeu dans la collection.
+    - [Ajout hors TP] `releaseYear` ne peut pas dépasser l'année en cours :
+      un jeu de la collection a déjà été joué, il est donc déjà sorti.
+
+servers:
+  - url: http://localhost:3000
+    description: Serveur local de développement
+
+tags:
+  - name: Jeux
+    description: Gestion de la collection de jeux
+
+paths:
+  /api/games:
+    get:
+      tags: [Jeux]
+      summary: Récupérer tous les jeux
+      description: Renvoie tous les jeux triés par identifiant, ou un tableau vide si la collection est vide.
+      responses:
+        '200':
+          description: Liste des jeux récupérée avec succès.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Game'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    post:
+      tags: [Jeux]
+      summary: Ajouter un jeu
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateGameInput'
+      responses:
+        '201':
+          description: Jeu créé, renvoyé avec son identifiant.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Game'
+        '400':
+          $ref: '#/components/responses/InvalidBody'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/games/{id}:
+    parameters:
+      - $ref: '#/components/parameters/GameId'
+
+    get:
+      tags: [Jeux]
+      summary: Récupérer un jeu
+      responses:
+        '200':
+          description: Jeu trouvé.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Game'
+        '400':
+          $ref: '#/components/responses/InvalidId'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    put:
+      tags: [Jeux]
+      summary: Modifier un jeu
+      description: |
+        Remplace toutes les informations modifiables du jeu : tous les champs obligatoires doivent être envoyés.
+        [Ajout hors TP] Si `status` est absent, il est remis à `playing`.
+        Contrôles dans l'ordre : identifiant (400), existence du jeu (404), puis données (400).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateGameInput'
+      responses:
+        '200':
+          description: Jeu modifié.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Game'
+        '400':
+          description: Identifiant ou données invalides.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    delete:
+      tags: [Jeux]
+      summary: Supprimer un jeu
+      responses:
+        '204':
+          description: Jeu supprimé. La réponse n'a pas de corps.
+        '400':
+          $ref: '#/components/responses/InvalidId'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  # Paramètre d'URL partagé par les trois routes /api/games/{id}.
+  parameters:
+    GameId:
+      name: id
+      in: path
+      required: true
+      description: Identifiant du jeu, entier strictement positif.
+      schema:
+        type: integer
+        minimum: 1
+      example: 3
+
+  schemas:
+    Game:
+      type: object
+      required: [id, title, editor, releaseYear, genre, rating, status]
+      properties:
+        id:
+          type: integer
+          readOnly: true
+          description: Identifiant généré par la base.
+          example: 3
+        title:
+          type: string
+          minLength: 1
+          example: Elden Ring
+        editor:
+          type: string
+          minLength: 1
+          example: Bandai Namco
+        releaseYear:
+          type: integer
+          minimum: 1950
+          description: Année de sortie, de 1950 à l'année en cours.
+          example: 2022
+        genre:
+          type: string
+          minLength: 1
+          example: Action-RPG
+        rating:
+          type: number
+          minimum: 0
+          maximum: 10
+          description: Note personnelle sur 10.
+          example: 9.5
+        status:
+          $ref: '#/components/schemas/GameStatus'
+
+    CreateGameInput:
+      type: object
+      description: Données envoyées pour créer ou remplacer un jeu. L'identifiant est généré par la base.
+      required: [title, editor, releaseYear, genre, rating]
+      properties:
+        title:
+          type: string
+          pattern: '\S'
+          description: Texte non vide, espaces aux extrémités retirés.
+          example: Elden Ring
+        editor:
+          type: string
+          pattern: '\S'
+          description: Texte non vide, espaces aux extrémités retirés.
+          example: Bandai Namco
+        releaseYear:
+          type: integer
+          minimum: 1950
+          description: Entier de 1950 à l'année en cours. Une année envoyée sous forme de texte est refusée.
+          example: 2022
+        genre:
+          type: string
+          pattern: '\S'
+          description: Texte non vide, espaces aux extrémités retirés.
+          example: Action-RPG
+        rating:
+          type: number
+          minimum: 0
+          maximum: 10
+          example: 9.5
+        status:
+          $ref: '#/components/schemas/GameStatus'
+
+    # [Ajout hors TP] État du jeu dans la collection.
+    GameStatus:
+      type: string
+      enum: [playing, paused, completed, dropped]
+      default: playing
+      description: |
+        [Ajout hors TP] État du jeu dans la collection : `playing` (en cours), `paused` (en pause),
+        `completed` (terminé), `dropped` (abandonné). Vaut `playing` s'il n'est pas envoyé.
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+          description: Message d'erreur général.
+        details:
+          type: array
+          description: Liste des problèmes détaillés, présente pour les données invalides.
+          items:
+            type: string
+
+  # Réponses d'erreur réutilisables : un seul format { error, details } pour toute l'API.
+  responses:
+    InvalidId:
+      description: Identifiant invalide (pas un entier strictement positif).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: Identifiant invalide
+            details: [L'identifiant doit être un entier strictement positif]
+
+    InvalidBody:
+      description: Corps de requête invalide (JSON mal formé ou données incorrectes).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            donneesInvalides:
+              summary: Données invalides
+              value:
+                error: Données invalides
+                details:
+                  - Le titre est obligatoire
+                  - La note doit être comprise entre 0 et 10
+            jsonInvalide:
+              summary: JSON mal formé
+              value:
+                error: JSON invalide
+
+    NotFound:
+      description: Aucun jeu ne porte cet identifiant.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: Jeu introuvable
+
+    InternalError:
+      description: Erreur interne du serveur.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: Erreur interne du serveur
